@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocab · คลังศัพท์ของฉัน</title>
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="loot.css">
+  <link rel="stylesheet" href="shop-fx.css">
+  <link rel="stylesheet" href="review.css">
+  <link rel="stylesheet" href="quest.css">
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+  <header>
+    <h1>📚 Pocab <span id="count" class="badge">0</span></h1>
+    <div class="tabs">
+      <button id="tabList" class="tab active">รายการ</button>
+      <button id="tabStudy" class="tab">🎮 เกมท่องศัพท์<span id="dueBadge" class="due-badge" hidden></span></button>
+      <button id="tabProfile" class="tab">👤 โปรไฟล์</button>
+      <button id="tabQuest" class="tab">📜 เควส</button>
+      <button id="tabShop" class="tab">🛒 ร้านค้า</button>
+      <button id="tabLoot" class="tab">🎁 กล่อง</button>
+    </div>
+  <div id="streakBanner" class="streak-banner" hidden>
+    <div id="sbIcon" class="sb-ic">🔥</div>
+    <div class="sb-main">
+      <div id="sbTitle" class="sb-title"></div>
+      <div id="sbSub" class="sb-sub muted"></div>
+    </div>
+    <div class="sb-right">
+      <div id="sbTime" class="sb-time">00:00:00</div>
+      <button id="sbFreeze" class="small"></button>
+    </div>
+  </div>
+  </header>
+
+  <main>
+    <section id="listView">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="ค้นหาคำหรือคำแปล…">
+      </div>
+      <form id="addForm" class="toolbar add-row" autocomplete="off">
+        <input id="addInput" type="text" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="＋ พิมพ์คำอังกฤษที่อยากเพิ่ม แล้วกด Enter">
+        <button id="addBtn" class="primary" type="submit">เพิ่ม</button>
+      </form>
+      <div id="addPreview" class="add-preview" hidden></div>
+      <div class="list-tools">
+        <select id="listFilter" aria-label="กรองรายการ">
+          <option value="all">ทั้งหมด</option>
+          <option value="due">⏰ ถึงเวลาทวน</option>
+          <option value="notmaster">ยังไม่ชำนาญ</option>
+          <option value="master">⭐ ชำนาญแล้ว</option>
+        </select>
+        <span class="grow"></span>
+        <button id="exportBtn" class="ghost small" title="ดาวน์โหลดไฟล์สำรองข้อมูลทั้งหมด">⬇ สำรองข้อมูล</button>
+        <button id="importBtn" class="ghost small" title="นำเข้าจากไฟล์สำรอง">⬆ นำเข้า</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div id="masterySum" class="mastery-sum"></div>
+      <div id="backupInfo" class="muted backup-info"></div>
+      <ul id="list"></ul>
+      <p id="empty" class="empty" hidden>ยังไม่มีคำศัพท์<br>ลากเลือกคำอังกฤษในหน้าเว็บ แล้วกด “＋ เก็บเข้าคลังศัพท์”</p>
+    </section>
+
+    <section id="studyView" hidden>
+      <div id="setupScreen" class="panel">
+        <h2>ตั้งค่าเกม</h2>
+        <div class="setting">
+          <div class="s-label">โหมด</div>
+          <div class="chips" data-key="mode">
+            <button class="chip" data-val="flash">🃏 แฟลชการ์ด</button>
+            <button class="chip" data-val="quiz">🎯 ควิซ 4 ตัวเลือก</button>
+            <button class="chip" data-val="listen">🎧 ฟังเสียง เลือกคำแปล</button>
+            <button class="chip" data-val="type">⌨️ พิมพ์คำตอบ (ไทย → อังกฤษ)</button>
+            <button class="chip" data-val="cloze">🧩 เติมคำในประโยค</button>
+          </div>
+        </div>
+        <div class="setting">
+          <div class="s-label">จำนวนคำ</div>
+          <div class="chips" data-key="count">
+            <button class="chip" data-val="5">5</button>
+            <button class="chip" data-val="10">10</button>
+            <button class="chip" data-val="20">20</button>
+            <button class="chip" data-val="50">50</button>
+            <button class="chip" data-val="0">ทั้งหมด</button>
+            <input id="customCount" type="number" min="1" max="999" placeholder="กำหนดเอง">
+          </div>
+        </div>
+        <div class="setting">
+          <div class="s-label">ลำดับ</div>
+          <div class="chips" data-key="order">
+            <button class="chip" data-val="due">⏰ ถึงเวลาทวน (แนะนำ)</button>
+            <button class="chip" data-val="shuffle">สุ่ม</button>
+            <button class="chip" data-val="newest">คำใหม่สุดก่อน</button>
+            <button class="chip" data-val="hardest">ยากสุดก่อน</button>
+            <button class="chip" data-val="mostWrong">ผิดบ่อยสุดก่อน</button>
+          </div>
+        </div>
+        <div class="setting" id="dirSetting">
+          <div class="s-label">ทิศทางการ์ด</div>
+          <div class="chips" data-key="dir">
+            <button class="chip" data-val="en2th">อังกฤษ → ไทย</button>
+            <button class="chip" data-val="th2en">ไทย → อังกฤษ</button>
+            <button class="chip" data-val="mixed">สลับกัน</button>
+          </div>
+        </div>
+        <div class="setting checks">
+          <label><input type="checkbox" id="autoSpeak"> อ่านออกเสียงคำอังกฤษอัตโนมัติ</label>
+        </div>
+        <div class="setting checks notif-row">
+          <label><input type="checkbox" id="notifOn"> 🔔 แจ้งเตือนให้ทวนศัพท์ทุกวัน เวลา</label>
+          <input id="notifTime" type="time" value="19:00">
+          <button id="notifTest" class="ghost small" type="button">ทดสอบ</button>
+        </div>
+        <p id="poolInfo" class="muted"></p>
+        <p class="muted">🧠 <b>ทวนตามช่วงเวลา:</b> ตอบถูกแล้วคำนั้นจะกลับมาถามใหม่ห่างขึ้นเรื่อย ๆ (1 → 3 → 7 → 14 → 30 วัน) ตอบผิดจะกลับมาใน 10 นาที · คำที่ไปเจอซ้ำบนหน้าเว็บจะถูกดันเข้าคิวทวนทันที · เล่นโหมด “ถึงเวลาทวน” ทุกวัน คำจะค่อย ๆ ขยับจาก 🌱 ใหม่ → 🌿 คุ้นเคย → 🌳 จำได้ → ⭐ ชำนาญ · โหมดพิมพ์/เติมคำได้ RP และเหรียญมากกว่า</p>
+        <p class="muted">คำที่ตอบผิดจะกลับมาถามซ้ำ จนกว่าจะตอบถูกครบทุกคำเกมถึงจะจบ · ตอบถูก +RP ตอบผิด −RP (ตามระดับความยากของคำ · Rank สูงขึ้น ตอบผิดยิ่งหักมากขึ้น) · ตอบถูกได้เหรียญ 🪙 1–2 เหรียญ (รับจากเกมได้สูงสุด 50/วัน เพิ่มขึ้นตามเลเวลจนถึง 120) · เก็บคำใหม่ได้เหรียญ · คำขึ้นระดับ 🌿🌳⭐ ได้เหรียญ · เล่นต่อเนื่องได้โบนัสสตรีค</p>
+        <button id="startBtn" class="primary big">▶ เริ่มเกม</button>
+      </div>
+
+      <div id="playScreen" hidden>
+        <div class="hud">
+          <span id="hudProgress" class="hud-item">ผ่านแล้ว 0 / 0</span>
+          <span id="hudScore" class="hud-item">✓ 0 · ✗ 0</span>
+          <span id="hudRp" class="hud-item">🎖 +0.0 RP</span>
+          <span id="hudXp" class="hud-item">⚡ +0 XP</span>
+          <span id="hudCoin" class="hud-item">🪙 +0</span>
+          <button id="quitBtn" class="ghost small">ออก</button>
+        </div>
+        <div class="bar"><div id="barFill" class="bar-fill"></div></div>
+        <div id="rpFlash" class="rp-flash"></div>
+
+        <div id="flashBlock">
+          <div class="card3d" id="flash" tabindex="0">
+            <div class="card-inner" id="cardInner">
+              <div class="face front">
+                <div id="frontText" class="big-text"></div>
+                <div id="frontStars"></div>
+                <button id="frontSpeak" class="ghost small" hidden>🔊</button>
+              </div>
+              <div class="face back">
+                <div id="backText" class="big-text"></div>
+                <button id="backSpeak" class="ghost small" hidden>🔊</button>
+                <div id="backEx" class="flash-ex"></div>
+              </div>
+            </div>
+          </div>
+          <div id="peekNote" class="peek-note" hidden>ดูความหมายแล้ว — ข้อนี้นับเป็นตอบผิด และจะถูกถามซ้ำ</div>
+          <div class="keys"><kbd>Enter</kbd> คำถัดไป (นับว่าตอบถูก) · กด <kbd>Space</kbd> ค้างไว้ = ดูความหมาย (นับว่าตอบผิด)</div>
+        </div>
+
+        <div id="quizBlock" hidden>
+          <div class="quiz-card">
+            <div id="quizWord" class="big-text"></div>
+            <div id="quizStars"></div>
+            <div class="listen-btns"><button id="quizSpeak" class="ghost small" title="ฟังอีกครั้ง (R)">🔊</button> <button id="quizSlow" class="ghost small" title="ฟังแบบช้า" hidden>🐢 ช้า</button></div>
+          </div>
+          <div id="opts" class="opts">
+            <button class="opt"><kbd>1</kbd><span class="opt-text"></span></button>
+            <button class="opt"><kbd>2</kbd><span class="opt-text"></span></button>
+            <button class="opt"><kbd>3</kbd><span class="opt-text"></span></button>
+            <button class="opt"><kbd>4</kbd><span class="opt-text"></span></button>
+          </div>
+          <div id="quizEx" class="flash-ex quiz-ex"></div>
+          <div id="quizKeys" class="keys"><kbd>1</kbd> – <kbd>4</kbd> ตอบทันที · กด <kbd>Space</kbd> ค้างไว้ = ดูเฉลย (นับว่าตอบผิด) · ตอบแล้วข้ามข้อเอง (<kbd>Enter</kbd> = ข้ามทันที)</div>
+        </div>
+
+        <div id="typeBlock" hidden>
+          <div class="quiz-card">
+            <div id="typePrompt" class="big-text"></div>
+            <div id="typeStars"></div>
+            <div id="typeHint" class="muted"></div>
+            <div class="listen-btns"><button id="typeSpeak" class="ghost small" title="ฟังเสียงของคำ" hidden>🔊</button></div>
+          </div>
+          <div class="type-row">
+            <input id="typeInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="พิมพ์คำอังกฤษ แล้วกด Enter">
+            <button id="typeGo" class="primary" type="button">ตอบ ↵</button>
+          </div>
+          <div id="typeResult" class="type-result" aria-live="polite"></div>
+          <div id="typeEx" class="flash-ex quiz-ex"></div>
+          <div class="keys">พิมพ์คำตอบแล้วกด <kbd>Enter</kbd> · <kbd>Esc</kbd> = ยอมแพ้ดูเฉลย (นับว่าตอบผิด) · ตอบแล้วข้ามข้อเอง (<kbd>Enter</kbd> = ข้ามทันที)</div>
+        </div>
+
+        <div class="study-actions">
+          <button id="nextBtn" class="primary big" disabled>ถัดไป ↵</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="profileView" hidden>
+      <div id="lastGame" class="panel last-game" hidden></div>
+
+      <div class="panel pf-hero" id="pfHero">
+        <div class="pf-top">
+          <div class="pf-av">
+            <div class="avatar-wrap" id="avatarWrap">
+              <label class="avatar" id="avatarBtn" tabindex="0" title="เปลี่ยนรูปโปรไฟล์">
+                <img id="avatarImg" alt="" hidden><span id="avatarFallback">🙂</span>
+              </label>
+            </div>
+            <div class="pf-lv" title="เลเวล"><small>LV</small><b id="lvl">1</b></div>
+          </div>
+          <input id="avatarFile" type="file" accept="image/*" hidden>
+          <div class="pf-id">
+            <input id="nameInput" maxlength="24" placeholder="ตั้งชื่อของคุณ" aria-label="ชื่อ">
+            <div id="titleLine" class="title-line" hidden></div>
+            <div class="pf-lvbar"><div class="xpbar lv"><div id="lvFill"></div></div><span id="lvText" class="muted"></span></div>
+            <div id="showcase" class="showcase"></div>
+          </div>
+          <div class="pf-rank">
+            <div id="rkEmblem" class="rk-emblem"><div class="rk-hex"></div><span id="rankIcon" class="rk-ic"></span></div>
+            <div id="rkPips" class="rk-pips"></div>
+            <div class="rk-name"><span id="rankName"></span></div>
+            <div class="rk-rp"><b id="rpVal">0.0</b> RP</div>
+            <div class="xpbar rp"><div id="rpFill"></div></div>
+            <div id="rpText" class="muted"></div>
+          </div>
+        </div>
+        <div class="pf-stats">
+          <div class="pf-tile"><span id="flameIcon" class="pf-ti">🔥</span><b id="stStreak">0</b><span id="stBest" class="muted">สตรีค (วัน)</span></div>
+          <div class="pf-tile"><span class="pf-ti">⚡</span><b id="stXp">0</b><span class="muted">XP ทั้งหมด</span></div>
+          <div class="pf-tile"><span class="pf-ti">🪙</span><b id="stCoin">0</b><span class="muted">เหรียญ</span></div>
+          <div class="pf-tile"><span class="pf-ti">📚</span><b id="stWords">0</b><span class="muted">คำในคลัง</span></div>
+        </div>
+        <div id="equipStrip" class="pf-equip" aria-label="ของที่สวมใส่"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>📈 สถิติการเล่น</h2>
+          <div class="chips" id="rangeChips">
+            <button class="chip small" data-days="7">7 วัน</button>
+            <button class="chip small" data-days="30">30 วัน</button>
+            <button class="chip small" data-days="90">90 วัน</button>
+          </div>
+        </div>
+        <div class="track-sum">
+          <div class="stat"><b id="tkDays">0</b><span class="muted">วันที่เล่น</span></div>
+          <div class="stat"><b id="tkCards">0</b><span class="muted">ตอบทั้งหมด</span></div>
+          <div class="stat"><b id="tkAcc">–</b><span class="muted">แม่นยำ</span></div>
+          <div class="stat"><b id="tkRp">0.0</b><span class="muted">RP สุทธิ</span></div>
+        </div>
+        <div id="chart" class="chart" role="img" aria-label="กราฟจำนวนข้อที่ตอบต่อวัน"></div>
+        <div id="chartAxis" class="chart-axis"></div>
+        <div class="chart-legend muted">
+          <span class="lg ok"></span>ถูก <span class="lg bad"></span>ผิด <span class="lg oth"></span>ไม่ระบุ
+        </div>
+      </div>
+      
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🏅 Badge &amp; Trophy <span id="badgeCount" class="muted"></span></h2>
+          <div class="chips" id="badgeFilter">
+            <button class="chip small" data-f="all">ทั้งหมด</button>
+            <button class="chip small" data-f="badge">🏅 Badge</button>
+            <button class="chip small" data-f="trophy">🏆 Trophy</button>
+            <button class="chip small" data-f="done">ปลดล็อกแล้ว</button>
+          </div>
+        </div>
+        <p class="muted bd-hint">กด 📌 ที่อันที่ปลดล็อกแล้วเพื่อเอาไปโชว์ใต้ชื่อของคุณ (ได้สูงสุด <span id="scMax">5</span> อัน)</p>
+        <div id="badgeGrid" class="badge-grid"></div>
+      </div>
+
+      
+
+      <details class="rank-fold">
+        <summary>🏆 Rank ทั้งหมด (แตะเพื่อดู)</summary>
+        <div class="panel"><div id="rankList" class="rank-list"></div></div>
+      </details>
+    </section>
+
+    <section id="questView" hidden>
+      <div id="questKinds" class="chips quest-kinds">
+        <button class="chip" data-k="day">📅 รายวัน</button>
+        <button class="chip" data-k="week">🗓️ รายสัปดาห์</button>
+        <button class="chip" data-k="month">🌙 รายเดือน</button>
+      </div>
+      <div class="panel" id="qpDay">
+        <div class="panel-head">
+          <h2>📅 เควสประจำวัน <span id="questCount" class="muted"></span></h2>
+          <span class="muted">รีเซ็ตทุกเที่ยงคืน</span>
+        </div>
+        <div id="questList"></div>
+        <p id="questBonus" class="muted"></p>
+      </div>
+
+      <div class="panel" id="qpWeek">
+        <div class="panel-head">
+          <h2>🗓️ เควสประจำสัปดาห์ <span id="weekCount" class="muted"></span></h2>
+          <span id="weekReset" class="muted"></span>
+        </div>
+        <div id="weekList"></div>
+        <p id="weekBonus" class="muted"></p>
+      </div>
+      <div class="panel" id="qpMonth">
+        <div class="panel-head">
+          <h2>🌙 เควสประจำเดือน <span id="monthCount" class="muted"></span></h2>
+          <span id="monthReset" class="muted"></span>
+        </div>
+        <div id="monthList"></div>
+        <p id="monthBonus" class="muted"></p>
+      </div>
+    </section>
+
+    <section id="shopView" hidden>
+      <div class="panel shop-head">
+        <div>
+          <h2>🛒 ร้านค้า</h2>
+          <div id="shopSub" class="muted"></div>
+        </div>
+        <div class="coin-box"><span class="muted">เหรียญของคุณ</span><b id="coinBal">0</b></div>
+      </div>
+      <div id="shopCats" class="chips shop-cats"></div>
+      <div id="shopInv" class="muted shop-inv"></div>
+      <div id="shopGrid" class="shop-grid"></div>
+    </section>
+
+    <section id="lootView" hidden>
+      <div class="panel shop-head">
+        <div>
+          <h2>🎁 กล่องสุ่ม</h2>
+          <div id="lootInfo" class="muted"></div>
+        </div>
+        <div class="coin-box"><span class="muted">เหรียญของคุณ</span><b id="lootCoins">0</b></div>
+      </div>
+      <div id="lootKeys" class="key-row"></div>
+      <div id="boxGrid" class="box-grid"></div>
+      <div class="panel">
+        <div class="panel-head"><h2>💫 คอลเลกชัน Limited <span id="ltCount" class="muted"></span></h2></div>
+        <p class="muted">ไอเทมพวกนี้ไม่มีขายในร้านค้า ได้จากกล่องเท่านั้น (ได้แล้วไปกด “ใช้งาน” ได้ที่หน้าร้านค้า)</p>
+        <div id="ltGrid" class="lt-grid"></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="freq.js"></script>
+  <script src="shop-data.js"></script>
+  <script src="loot-config.js"></script>
+  <script src="loot-data.js"></script>
+  <script src="quest-data.js"></script>
+  <script src="badges-data.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>

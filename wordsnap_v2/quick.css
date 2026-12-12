@@ -1,0 +1,26 @@
+:root { --bg: #131315; --card2: #1a1a1d; --text: #ededee; --muted: #85858c; --line: #34343a; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif; }
+main { padding: 14px 16px 18px; display: grid; gap: 10px; }
+.muted { color: var(--muted); font-size: 13px; }
+.err { color: #f87171; }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; }
+.word { font-weight: 700; font-size: 20px; word-break: break-word; }
+.stars { font-size: 11px; letter-spacing: 1px; color: #facc15; margin-left: 8px; font-weight: 400; }
+.stars i { font-style: normal; color: #3a3a3f; }
+button { font: inherit; color: var(--text); cursor: pointer; border-radius: 8px; padding: 6px 12px; border: 1px solid var(--line); background: transparent; }
+button:hover:not(:disabled) { background: rgba(120,130,160,.15); }
+button:disabled { opacity: .55; cursor: default; }
+.primary { background: #f2f2f3; color: #08080a; border-color: #f2f2f3; font-weight: 700; flex: 1; }
+.primary:hover:not(:disabled) { background: #fff; }
+input.tr { width: 100%; font: inherit; font-size: 18px; font-weight: 600; color: #fff; background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; }
+.pos { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-right: 2px; }
+.term { padding: 0 8px; border-radius: 999px; font-size: 13px; line-height: 1.7; }
+.h { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; }
+.chip.on, .chip.on:hover:not(:disabled) { background: #f2f2f3; border-color: #f2f2f3; color: #08080a; }
+.chip.on .muted, .chip.on .pos { color: #08080a; border-color: #08080a; }
+.actions { display: flex; gap: 8px; }

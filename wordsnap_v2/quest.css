@@ -1,0 +1,5 @@
+.quest-kinds { margin-bottom: 12px; }
+.tabs { flex-wrap: wrap; }
+#qpWeek .quest, #qpMonth .quest { grid-template-columns: 32px 1fr auto; }
+#qpWeek .q-reward, #qpMonth .q-reward { font-size: 12px; font-weight: 600; }
+.quest.done .q-reward { color: #22c55e; }
